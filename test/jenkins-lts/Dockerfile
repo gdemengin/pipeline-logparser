@@ -28,8 +28,8 @@ RUN dpkgArch="$(dpkg --print-architecture | awk -F- '{ print $NF }')" \
 COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
 RUN jenkins-plugin-cli --verbose --plugin-file /usr/share/jenkins/ref/plugins.txt
 
-ENV JENKINS_ADMIN_USERNAME jenkins
-ENV JENKINS_ADMIN_PASSWORD jenkins
+ENV JENKINS_ADMIN_USERNAME=jenkins
+ENV JENKINS_ADMIN_PASSWORD=jenkins
 
 COPY init.groovy.d/ /usr/share/jenkins/ref/init.groovy.d/
 COPY jenkins-home /var/jenkins_home

@@ -11,10 +11,10 @@ RUN sed -i s/deb.debian.org/archive.debian.org/g /etc/apt/sources.list \
  && sed -i '/stretch-updates/d' /etc/apt/sources.list
 
 # install prerequisite debian packages
-RUN apt-get update \
+RUN apt-get -o Acquire::Check-Valid-Until=false update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
      apt-transport-https \
-     ca-certificates \
+     ca-certificates ibssl1.0.2 openssl \
      curl \
      gnupg2 \
      software-properties-common \
@@ -27,9 +27,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # remove expired certificates
-RUN grep X3 /etc/ca-certificates.conf \
- && grep X1 /etc/ca-certificates.conf \
- && sed -i '/^mozilla\/DST_Root_CA_X3/s/^/!/' /etc/ca-certificates.conf && update-ca-certificates -f
+RUN sed -i -e 's|mozilla/DST_Root_CA_X3.crt|#mozilla/DST_Root_CA_X3.crt|g' /etc/ca-certificates.conf \
+  && sed -i -e 's|mozilla/ISRG_Root_X1.crt|#mozilla/ISRG_Root_X1.crt|g' /etc/ca-certificates.conf \
+  && wget https://raw.githubusercontent.com/xenetis/letsencrypt-expiration/main/certificates/isrgrootx1.crt -P /usr/local/share/ca-certificates/ \
+  && wget https://raw.githubusercontent.com/xenetis/letsencrypt-expiration/main/certificates/lets-encrypt-r3.crt -P /usr/local/share/ca-certificates/ \
+  && update-ca-certificates -f
 
 # install gosu for a better su+exec command
 ARG GOSU_VERSION=1.12
@@ -41,8 +43,8 @@ RUN dpkgArch="$(dpkg --print-architecture | awk -F- '{ print $NF }')" \
 COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
 RUN /usr/local/bin/install-plugins.sh < /usr/share/jenkins/ref/plugins.txt
 
-ENV JENKINS_ADMIN_USERNAME jenkins
-ENV JENKINS_ADMIN_PASSWORD jenkins
+ENV JENKINS_ADMIN_USERNAME=jenkins
+ENV JENKINS_ADMIN_PASSWORD=jenkins
 
 COPY init.groovy.d/ /usr/share/jenkins/ref/init.groovy.d/
 COPY jenkins-home /var/jenkins_home
