@@ -1,4 +1,4 @@
-FROM jenkins/jenkins:2.492.1
+FROM jenkins/jenkins:2.580.3
 
 USER root
 
